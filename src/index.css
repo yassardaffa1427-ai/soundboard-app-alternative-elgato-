@@ -133,6 +133,33 @@ body {
 .logo-container {
   position: relative;
   margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.app-logo-mascot {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  padding: 2px;
+  box-shadow: 0 4px 14px rgba(35, 52, 150, 0.18), 0 2px 4px rgba(0, 0, 0, 0.06);
+  border: 2.5px solid #FFFFFF;
+  object-fit: cover;
+  animation: mascot-float 3.5s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes mascot-float {
+  0%, 100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
 }
 
 .app-logo {

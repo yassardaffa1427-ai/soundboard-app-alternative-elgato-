@@ -121,6 +121,7 @@ export default function App() {
       {/* Header */}
       <header className="app-header">
         <div className="logo-container">
+          <img src="/app-icon.png" alt="Ztream mascot icon" className="app-logo-mascot" />
           <h1 className="app-logo">Ztream</h1>
         </div>
 
