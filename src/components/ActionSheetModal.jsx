@@ -1,13 +1,37 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Edit3, Trash2, X } from 'lucide-react';
 
 export default function ActionSheetModal({ isOpen, onClose, sound, onEdit, onDelete }) {
-  if (!isOpen || !sound) return null;
+  const [render, setRender] = useState(isOpen);
+  const [isClosing, setIsClosing] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setRender(true);
+      setIsClosing(false);
+    } else if (render) {
+      setIsClosing(true);
+      const timer = setTimeout(() => {
+        setRender(false);
+        setIsClosing(false);
+      }, 280);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
+
+  const handleClose = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      onClose();
+    }, 280);
+  };
+
+  if (!render || !sound) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="bottom-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle-bar" onClick={onClose} />
+    <div className={`modal-overlay ${isClosing ? 'is-closing' : ''}`} onClick={handleClose}>
+      <div className={`bottom-sheet ${isClosing ? 'is-closing' : ''}`} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-handle-bar" onClick={handleClose} />
 
         <div className="action-sheet-card">
           {/* Header Preview */}
@@ -26,7 +50,7 @@ export default function ActionSheetModal({ isOpen, onClose, sound, onEdit, onDel
             className="action-option-btn action-btn-edit"
             onClick={() => {
               onEdit(sound);
-              onClose();
+              handleClose();
             }}
           >
             <Edit3 size={18} />
@@ -38,7 +62,7 @@ export default function ActionSheetModal({ isOpen, onClose, sound, onEdit, onDel
             onClick={() => {
               if (window.confirm(`Yakin ingin menghapus sound "${sound.name}"?`)) {
                 onDelete(sound.id);
-                onClose();
+                handleClose();
               }
             }}
           >
@@ -48,7 +72,7 @@ export default function ActionSheetModal({ isOpen, onClose, sound, onEdit, onDel
 
           <button
             className="action-option-btn action-btn-cancel"
-            onClick={onClose}
+            onClick={handleClose}
           >
             <X size={18} />
             <span>Batal</span>

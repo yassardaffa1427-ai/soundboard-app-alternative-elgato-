@@ -2,6 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Image as ImageIcon, Music, Volume2, CheckCircle2 } from 'lucide-react';
 
 export default function AddSoundModal({ isOpen, onClose, onSave, editingSound }) {
+  const [render, setRender] = useState(isOpen);
+  const [isClosing, setIsClosing] = useState(false);
+
   const [name, setName] = useState('');
   const [audioData, setAudioData] = useState(null);
   const [audioFileName, setAudioFileName] = useState('');
@@ -13,23 +16,42 @@ export default function AddSoundModal({ isOpen, onClose, onSave, editingSound })
   const imageInputRef = useRef(null);
 
   useEffect(() => {
-    if (editingSound) {
-      setName(editingSound.name || '');
-      setAudioData(editingSound.audioUrl || (editingSound.synthType ? 'preset' : null));
-      setAudioFileName(editingSound.audioFileName || (editingSound.synthType ? `Preset: ${editingSound.synthType}` : ''));
-      setIconData(editingSound.iconUrl || '');
-      setIconFileName(editingSound.iconFileName || 'Icon terpasang');
-    } else {
-      setName('');
-      setAudioData(null);
-      setAudioFileName('');
-      setIconData('');
-      setIconFileName('');
+    if (isOpen) {
+      setRender(true);
+      setIsClosing(false);
+      if (editingSound) {
+        setName(editingSound.name || '');
+        setAudioData(editingSound.audioUrl || (editingSound.synthType ? 'preset' : null));
+        setAudioFileName(editingSound.audioFileName || (editingSound.synthType ? `Preset: ${editingSound.synthType}` : ''));
+        setIconData(editingSound.iconUrl || '');
+        setIconFileName(editingSound.iconFileName || 'Icon terpasang');
+      } else {
+        setName('');
+        setAudioData(null);
+        setAudioFileName('');
+        setIconData('');
+        setIconFileName('');
+      }
+      setErrorMsg('');
+    } else if (render) {
+      // Trigger smooth slide down
+      setIsClosing(true);
+      const timer = setTimeout(() => {
+        setRender(false);
+        setIsClosing(false);
+      }, 280);
+      return () => clearTimeout(timer);
     }
-    setErrorMsg('');
-  }, [editingSound, isOpen]);
+  }, [isOpen, editingSound]);
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+    setIsClosing(true);
+    setTimeout(() => {
+      onClose();
+    }, 280);
+  };
+
+  if (!render) return null;
 
   const handleAudioFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -76,13 +98,13 @@ export default function AddSoundModal({ isOpen, onClose, onSave, editingSound })
     };
 
     onSave(soundItem);
-    onClose();
+    handleClose();
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="bottom-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle-bar" onClick={onClose} />
+    <div className={`modal-overlay ${isClosing ? 'is-closing' : ''}`} onClick={handleClose}>
+      <div className={`bottom-sheet ${isClosing ? 'is-closing' : ''}`} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-handle-bar" onClick={handleClose} />
 
         <form onSubmit={handleSubmit}>
           <div className="modal-blue-card">
