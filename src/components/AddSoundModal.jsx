@@ -127,7 +127,7 @@ export default function AddSoundModal({ isOpen, onClose, onSave, editingSound })
               <input
                 ref={audioInputRef}
                 type="file"
-                accept="audio/*,video/mp4"
+                accept="audio/*,audio/mpeg,audio/mp3"
                 style={{ display: 'none' }}
                 onChange={handleAudioFileChange}
               />
@@ -142,7 +142,7 @@ export default function AddSoundModal({ isOpen, onClose, onSave, editingSound })
                     <span>{audioFileName}</span>
                   </div>
                 ) : (
-                  <span className="picker-placeholder">hanya file mp4</span>
+                  <span className="picker-placeholder">hanya file mp3</span>
                 )}
               </button>
             </div>
