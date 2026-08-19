@@ -22,18 +22,10 @@ export default function App() {
     async function loadData() {
       try {
         const stored = await getAllSounds();
-        if (stored && stored.length > 0) {
-          setSounds(stored);
-        } else {
-          // Initialize with default presets
-          for (const s of INITIAL_DEFAULT_SOUNDS) {
-            await saveSound(s);
-          }
-          setSounds(INITIAL_DEFAULT_SOUNDS);
-        }
+        setSounds(stored || []);
       } catch (err) {
         console.error('Error loading sounds from IndexedDB:', err);
-        setSounds(INITIAL_DEFAULT_SOUNDS);
+        setSounds([]);
       }
     }
     loadData();
